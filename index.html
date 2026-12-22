@@ -169,7 +169,7 @@ async function startSession() {
   me = data.session.user.id;
   prof = await fetchMe();
   if (!prof) {
-    const uname = (data.session.user.user_metadata || {}).username || 'user';
+    const uname = (data.session.user.email || 'user').split('@')[0];
     await sb.from('profiles').insert({ id: me, username: uname, display_name: uname });
     prof = await fetchMe();
   }
@@ -232,7 +232,7 @@ async function addFriend(raw) {
   const u = (raw || '').trim().toLowerCase();
   ui.sheet = null;
   if (!u) return say('Type a username first.');
-  if (u === prof.username) return say("You can't add yourself.");
+  if (u === prof?.username) return say("You can't add yourself.");
   const { data: t } = await sb.from('profiles').select('id').eq('username', u).maybeSingle();
   if (!t) return say('No user with that name.');
   if (S.friends.some(f => f.id === t.id)) return say('You are already friends.');
