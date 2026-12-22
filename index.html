@@ -268,7 +268,7 @@ async function authSubmit(e) {
     const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u } } });
     if (error) return setErr(tr(error.message));
     if (data.session) return startSession();
-    ui.otp = { email: em }; ui.err = ''; render();
+    ui.mode = 'login'; ui.err = 'أرسلنا رابط التأكيد إلى بريدك. افتحه، ثم سجّل الدخول هنا.'; render();
     return;
   }
   const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
