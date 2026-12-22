@@ -121,7 +121,8 @@ async function ensureProfs(ids) {
   (data || []).forEach(p => S.P[p.id] = p);
 }
 async function fetchMe() {
-  const { data } = await sb.from('profiles').select('*').eq('id', me).single();
+  const { data, error } = await sb.from('profiles').select('*').eq('id', me).maybeSingle();
+  if (error) S.err = error.message;
   return data;
 }
 async function loadFriends() {
@@ -170,7 +171,8 @@ async function startSession() {
   prof = await fetchMe();
   if (!prof) {
     const uname = (data.session.user.email || 'user').split('@')[0];
-    await sb.from('profiles').insert({ id: me, username: uname, display_name: uname });
+    const ins = await sb.from('profiles').insert({ id: me, username: uname, display_name: uname });
+    if (ins.error) S.err = ins.error.message;
     prof = await fetchMe();
   }
   S.P[me] = prof;
@@ -417,7 +419,8 @@ function youView() {
     <div class="sec">Edit profile</div>
     <div style="padding:0 16px 8px;display:flex;flex-direction:column;gap:8px"><label>Display name</label><input class="inp" id="pdn" value="${esc(p.display_name || '')}" maxlength="20"><label>About me</label><textarea class="inp" id="pbio" rows="3" maxlength="160">${esc(p.bio || '')}</textarea><button class="pill blue" style="padding:12px" onclick="saveProfile()">Save profile</button></div>
     <div style="padding:24px 16px"><button class="btn" style="background:var(--red);margin-top:0" onclick="logout()">Log out</button></div>`;
-  return { top: topBar('You'), body, nav: true };
+  const dbg = `<div class="note">Account id: ${esc(me)}${S.err ? '<br>Error: ' + esc(S.err) : ''}</div>`;
+  return { top: topBar('You'), body: dbg + body, nav: true };
 }
 
 function view() {
