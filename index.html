@@ -1,108 +1,111 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chatter</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#313338">
+<meta name="theme-color" content="#0b0c10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--main:#313338;--side:#2b2d31;--deep:#1e1f22;--input:#383a40;--hover:#3c3e44;--active:#43454c;--text:#f2f3f5;--muted:#b5bac1;--dim:#80848e;--accent:#5865f2;--accent2:#4752c4;--red:#f23f43;--green:#23a559;--line:#1f2023}
+:root{--bg:#0b0c10;--s1:#13151b;--s2:#1a1d26;--s3:#242837;--line:#262a37;--text:#eef0f6;--mut:#9097ab;--dim:#6b7085;--acc:#7c5cff;--acc2:#4f8bff;--ok:#22c55e;--bad:#ef4444}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--deep);color:var(--text);font-size:16px;line-height:1.35}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;border:0;background:none}
 svg{display:block;flex-shrink:0}
-#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:680px;margin:0 auto;background:var(--main);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
-.top{height:56px;padding:0 6px 0 8px;display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);flex-shrink:0}
-.top .title{flex:1;min-width:0;padding-left:6px;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{background:none;border:0;color:var(--muted);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ib:hover{background:var(--hover);color:var(--text)}
-.scroll{flex:1;overflow-y:auto;min-height:0;padding-bottom:8px}
-.pill{background:var(--input);border:0;border-radius:8px;padding:8px 14px;color:var(--text);font-size:14px;font-weight:600}
-.pill:hover{background:var(--active)}
-.blue{background:var(--accent)!important;color:#fff!important}
-.green{background:var(--green)!important;color:#fff!important}
-.danger{color:var(--red)!important}
-.inp{width:100%;padding:12px 14px;background:var(--deep);border:1px solid transparent;border-radius:8px;color:var(--text);outline:none;font-size:16px;min-width:0;resize:none}
-.inp:focus{border-color:var(--accent)}
-.row{display:flex;gap:8px;align-items:center}
-.row>.inp{flex:1}
-.btn{width:100%;padding:14px;margin-top:14px;background:var(--accent);color:#fff;border:0;border-radius:8px;font-weight:700;font-size:16px}
-.sec{padding:18px 16px 8px;font-size:13px;font-weight:700;color:var(--muted)}
-.note{color:var(--muted);font-size:14px;padding:6px 16px 12px;line-height:1.45}
-.li{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px}
-.li.click{cursor:pointer}
-.li.click:hover{background:var(--hover)}
-.main2{flex:1;min-width:0}
-.n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;font-size:17px}
-.av.sm{width:36px;height:36px;font-size:14px}
-.av.xl{width:96px;height:96px;font-size:38px}
-.nav{display:flex;background:var(--side);border-top:1px solid var(--line);flex-shrink:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-.nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600}
-.nav .pillic{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
-.nav button.on{color:var(--text)}
-.nav button.on .pillic{background:rgba(88,101,242,.28)}
-.seg{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
-.seg button{flex:1}
-.msgs{padding:12px 0;display:flex;flex-direction:column}
-.msg{display:flex;gap:12px;padding:6px 16px}
-.msg b{font-size:15px}
-.time{color:var(--muted);font-size:12px;margin-left:6px}
-.txt{white-space:pre-wrap;word-break:break-word;margin-top:2px;line-height:1.4}
-.composer{padding:8px 10px 12px;background:var(--main);flex-shrink:0}
-.cform{display:flex;gap:8px;align-items:center;background:var(--input);border-radius:12px;padding:4px 4px 4px 14px}
-.cform input{flex:1;background:none;border:0;outline:none;padding:11px 0;font-size:16px;min-width:0;color:var(--text)}
-.send{background:var(--accent);color:#fff;border:0;border-radius:9px;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
-.sheet{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end}
-.sheet>div{background:var(--side);width:100%;border-radius:18px 18px 0 0;padding:10px 0 24px;max-height:85%;overflow-y:auto}
-.grip{width:40px;height:4px;border-radius:2px;background:var(--dim);margin:0 auto 10px}
-.sheet h3{margin:4px 16px 12px;font-size:19px}
-.box{padding:0 16px}
-.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:#111214;padding:12px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.auth{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 500px at 50% -10%,rgba(88,101,242,.35),transparent 60%),var(--main)}
-.authcard{width:100%;max-width:420px}
-.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#7983f5,#5865f2 55%,#3c45a5);margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
-.authcard h1{text-align:center;margin:0 0 6px;font-size:26px;font-weight:800}
-.authcard>p{text-align:center;color:var(--muted);margin:0 0 22px}
-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
-.err{color:var(--red);font-size:14px;min-height:20px;margin-top:12px;text-align:center}
-.link{background:none;border:0;color:#00a8fc;font-weight:600;padding:0}
-.empty{text-align:center;padding:48px 24px;color:var(--muted)}
-.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
-.code{font-family:ui-monospace,Menlo,monospace;background:var(--deep);padding:12px;border-radius:8px;word-break:break-all;margin-top:10px;font-size:15px}
-#app{background:radial-gradient(700px 380px at 50% -120px,rgba(88,101,242,.22),transparent 70%),radial-gradient(500px 300px at 100% 100%,rgba(235,69,158,.08),transparent 70%),var(--main)}
-.pill,.btn,.send{transition:transform .12s,background .15s,color .15s}
-.pill:active,.btn:active,.send:active{transform:scale(.96)}
-.ib{transition:transform .12s,background .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc)!important}
+.flip{display:inline-flex;transform:scaleX(-1)}
+#app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(600px 300px at 50% -80px,rgba(124,92,255,.22),transparent 70%),var(--bg)}
+.top{height:60px;padding:0 10px;display:flex;align-items:center;gap:6px;background:rgba(19,21,27,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-shrink:0;position:relative;z-index:5}
+.top .t{flex:1;min-width:0;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.ib{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0;transition:transform .12s,background .15s,color .15s}
+.ib:hover{background:var(--s3);color:var(--text)}
 .ib:active{transform:scale(.9)}
-.li.click:active,.srow:active{background:var(--active)}
-.ybanner{height:120px}
-.yhead{display:flex;align-items:flex-end;gap:14px;padding:0 16px;margin-top:-48px}
-.yhead .av{border:5px solid var(--main)}
-.yname{font-size:22px;font-weight:800}
-.ssearch{margin:12px;display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:10px;padding:0 12px;color:var(--muted)}
-.ssearch input{flex:1;background:none;border:0;outline:none;padding:11px 0;font-size:16px;color:var(--text);min-width:0}
-.sgrp{background:var(--side);border-radius:14px;margin:0 12px 10px;overflow:hidden}
-.srow{display:flex;align-items:center;gap:14px;padding:12px 14px;min-height:58px;cursor:pointer}
-.srow+.srow{border-top:1px solid var(--line)}
-.sico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
-.smain{flex:1;min-width:0}
-.sn{font-weight:600}
-.sp{color:var(--muted);font-size:13px;margin-top:1px}
-.sv{color:var(--muted);font-size:14px}
-.sform{display:flex;flex-direction:column;gap:8px;padding:0 16px 12px}
-.sform .btn{margin-top:8px}
-.hcard{background:var(--side);border-radius:14px;margin:0 12px 10px;padding:16px;line-height:1.5}
-.hcard b{display:block;margin-bottom:6px}
-.hcard p{margin:0;color:var(--muted);font-size:14px}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 0 14px}
+.sec{padding:18px 16px 8px;font-size:12px;font-weight:700;color:var(--dim)}
+.card{background:var(--s2);border:1px solid var(--line);border-radius:18px;margin:0 12px 12px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer;transition:background .12s}
+.item+.item{border-top:1px solid var(--line)}
+.item:active{background:var(--s3)}
+.item.static{cursor:default}
+.item.static:active{background:none}
+.im{flex:1;min-width:0}
+.n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dng{color:var(--bad)!important}
+.ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.av.sm{width:36px;height:36px;font-size:14px}
+.av.xl{width:92px;height:92px;font-size:36px;border:5px solid var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:12px;background:var(--s3);font-weight:600;font-size:14px;transition:transform .12s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.95)}
+.btn.main{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 8px 22px rgba(124,92,255,.28)}
+.btn.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.btn.bad{background:rgba(239,68,68,.12);color:var(--bad)}
+.btn.wide{width:100%;padding:14px;font-size:15px}
+.inp{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--text);font-size:15px;transition:border-color .15s;resize:none}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 2px 6px;font-weight:600}
+.form{padding:0 12px 14px;display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;gap:6px;margin:10px 12px 6px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;padding:9px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px}
+.seg button.on{background:var(--s3);color:var(--text)}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(19,21,27,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim);font-size:12px;font-weight:600;position:relative}
+.nav .pl{width:58px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.nav button.on{color:var(--text)}
+.nav button.on .pl{background:linear-gradient(135deg,rgba(124,92,255,.38),rgba(79,139,255,.25));color:#fff}
+.nav .badge{position:absolute;top:0;left:calc(50% + 8px);background:var(--bad);color:#fff;font-size:10px;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 5px}
+.chat{flex:1;min-height:0;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg.me{margin-inline-start:auto}
+.bub{background:var(--s2);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;min-width:0}
+.msg.me .bub{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;border-radius:16px 16px 4px 16px}
+.bub .who{font-size:12px;color:var(--mut);margin-bottom:2px;font-weight:700}
+.bub .t{white-space:pre-wrap;word-break:break-word}
+.bub .tm{font-size:11px;color:var(--dim);margin-top:3px}
+.msg.me .bub .tm{color:rgba(255,255,255,.7)}
+.empty{text-align:center;padding:44px 24px;color:var(--mut)}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.composer{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--s1);border-top:1px solid var(--line);flex-shrink:0}
+.cform{display:flex;align-items:center;gap:2px;background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:4px 6px}
+.cform input{flex:1;min-width:0;background:none;border:0;padding:10px 6px;color:var(--text);font-size:15px}
+.cform input::placeholder{color:var(--dim)}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:var(--s1);border-top:1px solid var(--line);flex-shrink:0}
+.emo button{font-size:22px;padding:6px 0;border-radius:10px}
+.emo button:active{background:var(--s3)}
+.send{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.send:active{transform:scale(.9)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end;animation:fd .18s}
+.sheet>div{width:100%;background:var(--s1);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 0 calc(20px + env(safe-area-inset-bottom,0px));max-height:82%;overflow-y:auto;animation:up .22s}
+.grip{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:4px 16px 12px;font-size:18px}
+@keyframes up{from{transform:translateY(20px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.toast{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--line);padding:11px 16px;border-radius:14px;z-index:60;font-size:14px;max-width:88%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:up .2s}
+.banner{height:120px}
+.hero{margin:-50px 14px 10px;display:flex;align-items:flex-end;gap:12px}
+.auth{min-height:100%;display:flex;align-items:center;justify-content:center;padding:22px}
+.auth .box{width:100%;max-width:380px}
+.logo{width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));margin:0 auto 14px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(124,92,255,.35)}
+.auth h1{text-align:center;font-size:24px;margin:0 0 4px}
+.auth .sub{text-align:center;color:var(--mut);margin:0 0 16px;line-height:1.7}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.link{color:#8fb4ff;font-weight:600}
+.stats{display:flex;margin:0 12px 12px;background:var(--s2);border:1px solid var(--line);border-radius:18px}
+.stat{flex:1;text-align:center;padding:14px 4px}
+.stat+.stat{border-inline-start:1px solid var(--line)}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--s2);border:1px solid var(--line);padding:12px;border-radius:12px;word-break:break-all;margin:6px 12px 12px;direction:ltr}
+.pick{width:22px;height:22px;border-radius:8px;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pick.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
 </style>
 </head>
 <body>
@@ -116,38 +119,76 @@ const sb = supabase.createClient(SB_URL, SB_KEY);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const avatar = (name, cls = '') => `<div class="av ${cls}" style="background:linear-gradient(145deg,hsl(${hue(name)} 68% 62%),hsl(${(hue(name) + 45) % 360} 62% 40%))">${esc((name[0] || '?').toUpperCase())}</div>`;
-const timeOf = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-const dn = p => (p && (p.display_name || p.username)) || 'Unknown';
+const grad = n => `linear-gradient(145deg,hsl(${hue(n)} 70% 62%),hsl(${(hue(n) + 50) % 360} 65% 42%))`;
+const dn = p => (p && (p.display_name || p.username)) || 'غير معروف';
+const initial = p => (dn(p)[0] || '?').toUpperCase();
+const avatar = (name, cls = '') => `<div class="av ${cls}" style="background:${grad(name)}">${esc((name[0] || '?').toUpperCase())}</div>`;
+const timeOf = t => new Date(t).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+const ago = t => { const d = Date.now() - t; if (d < 60000) return 'الآن'; if (d < 3600000) return Math.floor(d / 60000) + ' د'; if (d < 86400000) return Math.floor(d / 3600000) + ' س'; return Math.floor(d / 86400000) + ' ي'; };
+const BANNERS = { violet: 'linear-gradient(135deg,#7c5cff,#4f8bff)', rose: 'linear-gradient(135deg,#f43f5e,#fb923c)', mint: 'linear-gradient(135deg,#10b981,#67e8f9)', amber: 'linear-gradient(135deg,#f59e0b,#ec4899)', night: 'linear-gradient(135deg,#1e1b4b,#7c3aed)' };
+const BANNER_NAMES = { violet: 'بنفسجي', rose: 'وردي', mint: 'أخضر', amber: 'ذهبي', night: 'ليلي' };
+const EMO = ['😀','😂','😍','🥹','😎','🔥','👍','❤️','🎉','🙏','👀','💯','😴','🤝','✨','🎮','🍕','☕','🌙','🌟','😅','😡','😢','🤔'];
+const GIFTS = ['☕ قهوة','🎮 لعبة','🌹 وردة','⭐ نجمة','🍕 بيتزا','🎁 مفاجأة'];
 
 const P = {
   chat: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8A8.5 8.5 0 0 1 12.5 20a8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/>',
   users: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/>',
-  grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.5"/>',
+  group: '<circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M13 20a5.5 5.5 0 0 1 8.5-4.6"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  back: '<path d="M15 18l-6-6 6-6"/>',
-  hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
-  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  back: '<path d="M9 18l6-6-6-6"/>',
+  addUser: '<path d="M16 21v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 19.5V21"/><circle cx="10" cy="8" r="4"/><path d="M19 8v6M22 11h-6"/>',
   send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
-  addUser: '<path d="M16 21v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 19.5V21"/><circle cx="10" cy="8" r="4"/><path d="M19 8v6M22 11h-6"/>'
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  device: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  block: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  unlink: '<path d="M18.8 11.6l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4l-2.4 2.4"/><path d="M5.2 12.4l-2.4 2.4a4.5 4.5 0 0 0 6.4 6.4l2.4-2.4"/><path d="M2 2l20 20"/>',
+  crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  flag: '<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+  more: '<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>'
 };
-const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const ic = (n, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const chevron = () => `<span class="flip" style="color:var(--dim)">${ic('back', 18)}</span>`;
+const iconBtn = (n, fn, label) => `<button class="ib" onclick="${fn}" aria-label="${label}">${ic(n)}</button>`;
+const backBtn = fn => `<button class="ib" onclick="${fn}" aria-label="رجوع">${ic('back')}</button>`;
+const topBar = (title, left = '', right = '') => `<div class="top">${left}<div class="t">${title}</div>${right}</div>`;
 
 let me = null, prof = null, tab = 'home', cur = {}, liveOn = false;
-let ui = { sheet: null, toast: '', mode: 'login', err: '', draft: '', fset: 'all', invite: '', armDel: null };
-const S = { P: {}, friends: [], incoming: [], outgoing: [], servers: [], server: null, channels: [], members: [], msgs: [], peer: null };
+let ui = { sheet: null, toast: '', mode: 'login', err: '', draft: '', fset: 'all', ftab: 'all', page: null, emoji: false, otp: null, armDel: null, selMembers: [], target: null };
+const S = { P: {}, friends: [], incoming: [], outgoing: [], groups: [], group: null, gmembers: [], msgs: [], peer: null, blocked: [], users: [], stats: {} };
 
-// ---------- Data helpers ----------
+function tr(m) {
+  m = m || '';
+  if (/Invalid login/i.test(m)) return 'البريد أو كلمة السر غلط';
+  if (/expired|invalid.*token|Token/i.test(m)) return 'الرمز غلط أو انتهت صلاحيته';
+  if (/rate limit|too many|seconds/i.test(m)) return 'حاولت كثيراً، انتظر دقيقة ثم جرّب';
+  if (/already registered|already been registered/i.test(m)) return 'هذا البريد مسجل بالفعل';
+  if (/Database error/i.test(m)) return 'اسم المستخدم مستخدم، جرّب اسماً ثانياً';
+  if (/Password/i.test(m)) return 'كلمة السر ضعيفة، استخدم 6 أحرف أو أكثر';
+  return m;
+}
+
+// ---------- Data ----------
 async function ensureProfs(ids) {
   const need = [...new Set(ids)].filter(i => i && !S.P[i]);
   if (!need.length) return;
-  const { data } = await sb.from('profiles').select('id,username,display_name,bio,banner').in('id', need);
+  const { data } = await sb.from('profiles').select('id,username,display_name,bio,banner,is_admin').in('id', need);
   (data || []).forEach(p => S.P[p.id] = p);
 }
 async function fetchMe() {
-  const { data, error } = await sb.from('profiles').select('*').eq('id', me).maybeSingle();
-  if (error) S.err = error.message;
+  const { data } = await sb.from('profiles').select('*').eq('id', me).maybeSingle();
   return data;
 }
 async function loadFriends() {
@@ -160,19 +201,16 @@ async function loadFriends() {
   S.incoming = reqs.filter(r => r.to_id === me);
   S.outgoing = reqs.filter(r => r.from_id === me);
 }
-async function loadServers() {
-  const { data } = await sb.from('server_members').select('servers(id,name,owner_id)').eq('user_id', me);
-  S.servers = (data || []).map(r => r.servers).filter(Boolean);
+async function loadGroups() {
+  const { data } = await sb.from('group_members').select('groups(id,name,owner_id)').eq('user_id', me);
+  S.groups = (data || []).map(r => r.groups).filter(Boolean);
 }
-async function loadServer() {
-  const id = cur.id;
-  const { data: s } = await sb.from('servers').select('*').eq('id', id).single();
-  S.server = s;
-  const { data: ch } = await sb.from('channels').select('*').eq('server_id', id).order('name');
-  S.channels = ch || [];
-  const { data: mem } = await sb.from('server_members').select('user_id').eq('server_id', id);
-  S.members = (mem || []).map(m => m.user_id);
-  await ensureProfs([...S.members, s.owner_id]);
+async function loadGroup() {
+  const { data: g } = await sb.from('groups').select('*').eq('id', cur.id).single();
+  S.group = g;
+  const { data: m } = await sb.from('group_members').select('user_id').eq('group_id', cur.id);
+  S.gmembers = (m || []).map(x => x.user_id);
+  await ensureProfs([...S.gmembers, g.owner_id]);
 }
 async function loadChat() {
   if (cur.kind === 'dm') {
@@ -183,61 +221,89 @@ async function loadChat() {
     await ensureProfs([f, ...S.msgs.map(m => m.sender_id)]);
     S.peer = S.P[f];
   } else {
-    const { data } = await sb.from('messages').select('*').eq('channel_id', cur.id).order('created_at');
+    const { data } = await sb.from('group_messages').select('*').eq('group_id', cur.id).order('created_at');
     S.msgs = data || [];
     await ensureProfs(S.msgs.map(m => m.sender_id));
   }
+}
+async function loadBlocks() {
+  const { data } = await sb.from('blocks').select('blocked_id').eq('blocker_id', me);
+  S.blocked = (data || []).map(b => b.blocked_id);
+  await ensureProfs(S.blocked);
+}
+async function loadAdmin() {
+  if (!prof || !prof.is_admin) return;
+  const { data } = await sb.from('profiles').select('id,username,display_name,is_admin,created_at').order('created_at', { ascending: false });
+  S.users = data || [];
+  const { count } = await sb.from('groups').select('id', { count: 'exact', head: true });
+  S.stats = { groups: count || 0 };
 }
 
 // ---------- Session ----------
 async function startSession() {
   const { data } = await sb.auth.getSession();
+  if (!data.session) return render();
   me = data.session.user.id;
   prof = await fetchMe();
   if (!prof) {
-    const uname = (data.session.user.email || 'user').split('@')[0];
-    const ins = await sb.from('profiles').insert({ id: me, username: uname, display_name: uname });
-    if (ins.error) S.err = ins.error.message;
+    const uname = (data.session.user.email || 'user').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '');
+    await sb.from('profiles').insert({ id: me, username: uname || 'user', display_name: uname || 'user' });
     prof = await fetchMe();
   }
   S.P[me] = prof;
-  tab = 'home'; cur = {}; ui.err = '';
+  tab = 'home'; cur = {}; ui.page = null; ui.err = ''; ui.otp = null;
   live();
-  await show();
+  show();
 }
 function setErr(m) { ui.err = m; render(); }
 async function authSubmit(e) {
   e.preventDefault();
-  const u = $('#u').value.trim().toLowerCase(), p = $('#p').value;
+  const f = e.target;
   ui.err = '';
+  const em = f.em.value.trim(), pw = f.pw.value;
   if (ui.mode === 'register') {
-    if (!/^[a-z0-9_]{3,20}$/.test(u)) return setErr('Username: 3 to 20 letters, numbers or _');
-    if (p.length < 6) return setErr('Password must be at least 6 characters');
-    const { data, error } = await sb.auth.signUp({ email: `${u}@chatter.app`, password: p, options: { data: { username: u } } });
-    if (error) return setErr(error.message.includes('Database error') ? 'That username is taken.' : error.message);
-    if (!data.session) return setErr('Turn off "Confirm email" in Supabase first.');
-  } else {
-    const { error } = await sb.auth.signInWithPassword({ email: `${u}@chatter.app`, password: p });
-    if (error) return setErr('Wrong username or password');
+    const u = f.u.value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) return setErr('اسم المستخدم: 3 إلى 20 حرف إنجليزي أو أرقام أو _');
+    if (pw.length < 6) return setErr('كلمة السر 6 أحرف على الأقل');
+    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u } } });
+    if (error) return setErr(tr(error.message));
+    if (data.session) return startSession();
+    ui.otp = { email: em }; ui.err = ''; render();
+    return;
   }
-  await startSession();
+  const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if (error) return setErr(tr(error.message));
+  startSession();
+}
+async function verifyOtp(e) {
+  e.preventDefault();
+  const code = e.target.code.value.trim();
+  const { error } = await sb.auth.verifyOtp({ email: ui.otp.email, token: code, type: 'signup' });
+  if (error) return setErr(tr(error.message));
+  ui.otp = null;
+  startSession();
 }
 async function logout() { await sb.auth.signOut(); location.reload(); }
 function live() {
   if (liveOn) return;
   liveOn = true;
-  sb.channel('live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async () => {
-    if (tab === 'chat') { await loadChat(); render(); }
-  }).subscribe();
+  const cb = async () => { if (tab === 'chat') { await loadChat(); render(); } };
+  sb.channel('live')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, cb)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages' }, cb)
+    .subscribe();
 }
 
 // ---------- Navigation and feedback ----------
 async function show() {
   try {
-    if (tab === 'home' || tab === 'friends') await loadFriends();
-    else if (tab === 'servers') await loadServers();
-    else if (tab === 'server') await loadServer();
-    else if (tab === 'chat') await loadChat();
+    if (tab === 'home') { await loadFriends(); await loadGroups(); }
+    else if (tab === 'friends') await loadFriends();
+    else if (tab === 'groups') await loadGroups();
+    else if (tab === 'group') await loadGroup();
+    else if (tab === 'chat') { if (cur.kind === 'grp') await loadGroup(); await loadChat(); }
+    else if (tab === 'you' && ui.page === 'admin') await loadAdmin();
+    else if (tab === 'you' && ui.page === 'privacy') await loadBlocks();
   } catch (e) { ui.toast = e.message; }
   render();
 }
@@ -247,373 +313,375 @@ async function say(m) {
   clearTimeout(say.t);
   say.t = setTimeout(() => { ui.toast = ''; render(); }, 2600);
 }
-function setTab(t) { tab = t; cur = {}; ui.draft = ''; ui.armDel = null; ui.page = null; show(); }
+function setTab(t) { tab = t; cur = {}; ui.draft = ''; ui.armDel = null; ui.page = null; ui.emoji = false; show(); }
 function openSheet(n) { ui.sheet = n; render(); }
 function closeSheet() { ui.sheet = null; render(); }
-function openDM(fid) { tab = 'chat'; cur = { kind: 'dm', id: fid }; ui.draft = ''; show(); }
-function openServer(id) { tab = 'server'; cur = { id }; S.server = null; ui.armDel = null; show(); }
-function openChannel(id) { tab = 'chat'; cur = { kind: 'ch', id, sid: S.server.id }; ui.draft = ''; show(); }
+function openDM(fid) { tab = 'chat'; cur = { kind: 'dm', id: fid }; ui.draft = ''; ui.emoji = false; show(); }
+function openGroupChat(id) { tab = 'chat'; cur = { kind: 'grp', id }; ui.draft = ''; ui.emoji = false; show(); }
+function openGroupInfo(id) { tab = 'group'; cur = { id }; S.group = null; ui.armDel = null; show(); }
+function goPage(p) { ui.page = p; show(); }
+function openNewGroup() { ui.selMembers = []; ui.sheet = 'newgroup'; render(); }
+function toggleSel(id) {
+  const i = ui.selMembers.indexOf(id);
+  if (i >= 0) ui.selMembers.splice(i, 1); else ui.selMembers.push(id);
+  render();
+}
 
 // ---------- Friends ----------
 async function addFriend(raw) {
   const u = (raw || '').trim().toLowerCase();
   ui.sheet = null;
-  if (!u) return say('Type a username first.');
-  if (u === prof?.username) return say("You can't add yourself.");
+  if (!u) return say('اكتب اسم المستخدم أولاً');
+  if (u === prof?.username) return say('ما تقدر تضيف نفسك');
   const { data: t } = await sb.from('profiles').select('id').eq('username', u).maybeSingle();
-  if (!t) return say('No user with that name.');
-  if (S.friends.some(f => f.id === t.id)) return say('You are already friends.');
-  if (S.incoming.some(r => r.from_id === t.id)) return say('They already sent you a request. Accept it in Pending.');
+  if (!t) return say('لا يوجد مستخدم بهذا الاسم');
+  if (S.friends.some(f => f.id === t.id)) return say('أنتم أصدقاء بالفعل');
+  if (S.incoming.some(r => r.from_id === t.id)) return say('أرسل لك طلباً، اقبله من قائمة الطلبات');
   const { error } = await sb.from('friend_requests').insert({ from_id: me, to_id: t.id });
-  if (error) return say(error.message.includes('duplicate') ? 'A request is already pending.' : error.message);
-  say('Friend request sent.');
+  if (error) return say(error.message.includes('duplicate') ? 'الطلب مرسل بالفعل' : error.message);
+  say('تم إرسال طلب الصداقة');
 }
 async function acceptReq(id, from) {
   const { error } = await sb.from('friendships').insert({ user_a: me, user_b: from });
   if (error) return say(error.message);
   await sb.from('friend_requests').delete().eq('id', id);
-  say('You are now friends.');
+  say('أصبحتم أصدقاء');
 }
-async function declineReq(id) { await sb.from('friend_requests').delete().eq('id', id); say('Request ignored.'); }
-async function cancelReq(id) { await sb.from('friend_requests').delete().eq('id', id); say('Request cancelled.'); }
+async function declineReq(id) { await sb.from('friend_requests').delete().eq('id', id); say('تم تجاهل الطلب'); }
+async function cancelReq(id) { await sb.from('friend_requests').delete().eq('id', id); say('تم إلغاء الطلب'); }
 async function unfriend(fid) {
   await sb.from('friendships').delete().or(`and(user_a.eq.${me},user_b.eq.${fid}),and(user_a.eq.${fid},user_b.eq.${me})`);
-  say('Friend removed.');
+  say('تمت إزالة الصديق');
+}
+async function blockUser(id) {
+  ui.sheet = null;
+  const { error } = await sb.from('blocks').insert({ blocker_id: me, blocked_id: id });
+  if (error && !error.message.includes('duplicate')) return say(error.message);
+  await sb.from('friendships').delete().or(`and(user_a.eq.${me},user_b.eq.${id}),and(user_a.eq.${id},user_b.eq.${me})`);
+  tab = 'friends'; cur = {};
+  say('تم الحظر');
+}
+async function unblockUser(id) {
+  await sb.from('blocks').delete().eq('blocker_id', me).eq('blocked_id', id);
+  say('تم رفع الحظر');
 }
 
 // ---------- Messages ----------
 async function sendMsg() {
   const t = ui.draft.trim();
   if (!t) return;
-  const row = cur.kind === 'dm'
-    ? { sender_id: me, recipient_id: cur.id, content: t }
-    : { sender_id: me, channel_id: cur.id, content: t };
-  const { error } = await sb.from('messages').insert(row);
-  if (error) return say(error.message.includes('row-level') ? "Can't send: you must be friends or a member of this server." : error.message);
+  let error;
+  if (cur.kind === 'dm') {
+    ({ error } = await sb.from('messages').insert({ sender_id: me, recipient_id: cur.id, content: t }));
+  } else {
+    ({ error } = await sb.from('group_messages').insert({ group_id: cur.id, sender_id: me, content: t }));
+  }
+  if (error) return say(cur.kind === 'dm' && error.message.includes('row-level') ? 'لا يمكن الإرسال، لازم تكونون أصدقاء' : error.message);
   ui.draft = '';
   await loadChat();
   render();
 }
+function sendGift(name) {
+  ui.draft = '🎁 أرسلت هدية: ' + name;
+  ui.sheet = null;
+  sendMsg();
+}
 
-// ---------- Servers ----------
-async function createServer(name) {
+// ---------- Groups ----------
+async function createGroup(name) {
   name = (name || '').trim();
-  ui.sheet = null;
-  if (!name) return say('Give the server a name.');
-  const { data: s, error } = await sb.from('servers').insert({ name, owner_id: me }).select().single();
+  if (!name) return say('اكتب اسم المجموعة');
+  const { data: g, error } = await sb.from('groups').insert({ name, owner_id: me }).select().single();
   if (error) return say(error.message);
-  await sb.from('server_members').insert({ server_id: s.id, user_id: me });
-  await sb.from('channels').insert({ server_id: s.id, name: 'general' });
-  tab = 'server'; cur = { id: s.id }; S.server = null;
+  await sb.from('group_members').insert({ group_id: g.id, user_id: me });
+  if (ui.selMembers.length) await sb.from('group_members').insert(ui.selMembers.map(id => ({ group_id: g.id, user_id: id })));
+  ui.sheet = null; ui.selMembers = [];
+  tab = 'group'; cur = { id: g.id }; S.group = null;
   show();
 }
-async function joinServer(raw) {
-  const code = (raw || '').trim().split(/[\/#=?&]/).filter(Boolean).pop() || '';
+async function addMember(uid) {
   ui.sheet = null;
-  const { data: inv } = await sb.from('invites').select('server_id').eq('code', code).maybeSingle();
-  if (!inv) return say('That invite is invalid or was revoked.');
-  const { error } = await sb.from('server_members').insert({ server_id: inv.server_id, user_id: me });
+  const { error } = await sb.from('group_members').insert({ group_id: cur.id, user_id: uid });
   if (error && !error.message.includes('duplicate')) return say(error.message);
-  tab = 'server'; cur = { id: inv.server_id }; S.server = null;
-  show();
+  say('تمت إضافة الصديق للمجموعة');
 }
-async function makeInvite() {
-  const code = Math.random().toString(36).slice(2, 10);
-  const { error } = await sb.from('invites').insert({ code, server_id: cur.id });
-  if (error) return say(error.message);
-  ui.invite = code; ui.sheet = 'invite'; render();
+async function leaveGroup() {
+  await sb.from('group_members').delete().eq('group_id', cur.id).eq('user_id', me);
+  tab = 'groups'; cur = {}; say('غادرت المجموعة');
 }
-async function copyCode() {
-  try { await navigator.clipboard.writeText(ui.invite); say('Code copied.'); }
-  catch (e) { say('Select the code and copy it.'); }
-}
-async function addChannel(raw) {
-  const name = (raw || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  if (!name) return say('Channel needs a name.');
-  const { error } = await sb.from('channels').insert({ server_id: cur.id, name });
-  if (error) return say(error.message);
-  say(`#${name} created.`);
-}
-async function leaveServer() {
-  if (S.server.owner_id === me) return say('The owner cannot leave. Delete the server instead.');
-  await sb.from('server_members').delete().eq('server_id', cur.id).eq('user_id', me);
-  tab = 'servers'; cur = {}; show();
-}
-async function deleteServer() {
+async function deleteGroup() {
   if (ui.armDel !== cur.id) { ui.armDel = cur.id; return render(); }
-  await sb.from('servers').delete().eq('id', cur.id);
-  tab = 'servers'; cur = {}; ui.armDel = null; show();
+  await sb.from('groups').delete().eq('id', cur.id);
+  tab = 'groups'; cur = {}; ui.armDel = null;
+  say('تم حذف المجموعة');
 }
 
-// ---------- Profile ----------
-async function saveProfile() {
-  const name = $('#pdn').value.trim();
-  const bio = $('#pbio').value.trim();
-  if (!/^[a-zA-Z0-9_ ]{1,20}$/.test(name)) return say('Display name: up to 20 letters, numbers, spaces or _');
-  const { error } = await sb.from('profiles').update({ display_name: name, bio }).eq('id', me);
+// ---------- Profile and account ----------
+async function saveProfile(e) {
+  e.preventDefault();
+  const f = e.target;
+  const name = f.dn.value.trim();
+  if (!/^[\u0600-\u06FFa-zA-Z0-9_ ]{1,20}$/.test(name)) return say('الاسم حتى 20 حرف، عربي أو إنجليزي أو أرقام أو _');
+  const { error } = await sb.from('profiles').update({ display_name: name, bio: f.bio.value.trim(), banner: f.ban.value }).eq('id', me);
   if (error) return say(error.message);
   prof = await fetchMe(); S.P[me] = prof;
-  say('Profile saved.');
+  say('تم حفظ الملف الشخصي');
+}
+async function savePw(e) {
+  e.preventDefault();
+  const pw = e.target.pw.value;
+  if (pw.length < 6) return say('كلمة السر 6 أحرف على الأقل');
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if (error) return say(tr(error.message));
+  e.target.pw.value = '';
+  say('تم تغيير كلمة السر');
+}
+async function logoutOthers() {
+  const { error } = await sb.auth.signOut({ scope: 'others' });
+  say(error ? error.message : 'تم تسجيل الخروج من الأجهزة الأخرى');
+}
+async function toggleAdmin(id, val) {
+  const { error } = await sb.from('profiles').update({ is_admin: !val }).eq('id', id);
+  if (error) return say(error.message);
+  say(val ? 'أزيلت صلاحية المشرف' : 'أصبح مشرفاً');
 }
 
 // ---------- Views ----------
-function topBar(title, left = '', right = '') { return `<div class="top">${left}<div class="title">${title}</div>${right}</div>`; }
-const backBtn = fn => `<button class="ib" onclick="${fn}" aria-label="Back">${ic('back')}</button>`;
 function row(p, actions = '', sub = '') {
-  return `<div class="li"><div style="display:flex;gap:12px;align-items:center;flex:1;min-width:0">${avatar(dn(p))}<div class="main2"><div class="n">${esc(dn(p))}</div><div class="p">${esc(sub || '@' + (p?.username || ''))}</div></div></div><div class="row">${actions}</div></div>`;
+  return `<div class="item static"><div class="av sm" style="background:${grad(dn(p))}">${initial(p)}</div><div class="im"><div class="n">${esc(dn(p))}</div><div class="p">${esc(sub || '@' + (p?.username || ''))}</div></div><div style="display:flex;gap:6px;align-items:center">${actions}</div></div>`;
 }
+function empty(icon, title, text) { return `<div class="empty"><b>${esc(title)}</b>${esc(text)}</div>`; }
 
 function authView() {
+  if (ui.otp) {
+    return `<div class="auth"><div class="box"><div class="logo">${ic('shield', 30, '#fff')}</div><h1>تأكيد البريد</h1>
+      <p class="sub">أرسلنا رمزاً من 6 أرقام إلى<br><b dir="ltr">${esc(ui.otp.email)}</b></p>
+      <form class="form" onsubmit="verifyOtp(event)"><label>رمز التأكيد</label>
+        <input class="inp" name="code" inputmode="numeric" maxlength="6" required dir="ltr" style="text-align:center;font-size:22px;letter-spacing:8px">
+        <button class="btn main wide" style="margin-top:12px">تأكيد وإنشاء الحساب</button></form>
+      <div class="err">${esc(ui.err)}</div>
+      <p style="text-align:center"><button class="link" onclick="ui.otp=null;ui.err='';render()">تغيير البريد</button></p></div></div>`;
+  }
   const reg = ui.mode === 'register';
-  return `<div class="auth"><div class="authcard">
-    <div class="logo">${ic('chat', 32).replace('currentColor', '#fff')}</div>
-    <h1>${reg ? 'Create an account' : 'Welcome back!'}</h1>
-    <p>${reg ? 'Pick a username and a password.' : "We're excited to see you again!"}</p>
-    <form onsubmit="authSubmit(event)">
-      <label>Username</label><input class="inp" id="u" required maxlength="20" autocomplete="username">
-      <label>Password</label><input class="inp" id="p" type="password" required autocomplete="current-password">
-      <button class="btn">${reg ? 'Continue' : 'Log In'}</button>
+  return `<div class="auth"><div class="box"><div class="logo">${ic('chat', 32, '#fff')}</div>
+    <h1>${reg ? 'إنشاء حساب' : 'أهلاً بعودتك'}</h1>
+    <p class="sub">${reg ? 'اختر اسم مستخدم وبريد وكلمة سر، وسنرسل لك رمز تأكيد' : 'سجّل دخولك بالبريد وكلمة السر'}</p>
+    <form class="form" onsubmit="authSubmit(event)">
+      ${reg ? '<label>اسم المستخدم</label><input class="inp" name="u" required maxlength="20" autocomplete="username" dir="ltr">' : ''}
+      <label>البريد الإلكتروني</label><input class="inp" name="em" type="email" required autocomplete="email" dir="ltr">
+      <label>كلمة السر</label><input class="inp" name="pw" type="password" required autocomplete="${reg ? 'new-password' : 'current-password'}" dir="ltr">
+      <button class="btn main wide" style="margin-top:14px">${reg ? 'إرسال رمز التأكيد' : 'تسجيل الدخول'}</button>
     </form>
     <div class="err">${esc(ui.err)}</div>
-    <p style="text-align:center;color:var(--muted)">${reg ? 'Already have an account?' : 'Need an account?'} <button class="link" onclick="ui.mode='${reg ? 'login' : 'register'}';ui.err='';render()">${reg ? 'Log in' : 'Register'}</button></p>
+    <p style="text-align:center;color:var(--mut)">${reg ? 'لديك حساب؟' : 'ليس لديك حساب؟'} <button class="link" onclick="ui.mode='${reg ? 'login' : 'register'}';ui.err='';render()">${reg ? 'تسجيل الدخول' : 'إنشاء حساب'}</button></p>
   </div></div>`;
 }
 
 function homeView() {
-  const top = topBar('Direct Messages', '', `<button class="ib" onclick="openSheet('addfriend')" aria-label="Add friend">${ic('addUser')}</button>`);
-  const body = S.friends.length
-    ? S.friends.map(f => `<div class="li click" onclick="openDM('${f.id}')">${avatar(dn(f))}<div class="main2"><div class="n">${esc(dn(f))}</div><div class="p">@${esc(f.username)}</div></div></div>`).join('')
-    : `<div class="empty"><b>No conversations yet</b>Tap the add-friend icon to connect with someone by username.</div>`;
-  return { top, body, nav: true };
+  const top = topBar('الرئيسية', '', iconBtn('addUser', "openSheet('addfriend')", 'إضافة صديق'));
+  const fr = S.friends.length
+    ? S.friends.map(f => `<div class="item" onclick="openDM('${f.id}')">${avatar(dn(f))}<div class="im"><div class="n">${esc(dn(f))}</div><div class="p">@${esc(f.username)}</div></div>${chevron()}</div>`).join('')
+    : `<div class="empty"><b>لا توجد محادثات بعد</b>أضف صديقاً من زر + فوق</div>`;
+  const gr = S.groups.length
+    ? S.groups.map(g => `<div class="item" onclick="openGroupChat('${g.id}')"><div class="ico" style="background:${grad(g.name)}">${ic('group', 20, '#fff')}</div><div class="im"><div class="n">${esc(g.name)}</div><div class="p">مجموعة</div></div>${chevron()}</div>`).join('')
+    : `<div class="empty"><b>لا توجد مجموعات</b>أنشئ مجموعة من تبويب المجموعات</div>`;
+  return { top, body: `<div class="sec">الأصدقاء</div><div class="card">${fr}</div><div class="sec">المجموعات</div><div class="card">${gr}</div>`, nav: true };
 }
 
 function friendsView() {
-  const seg = `<div class="seg">${['all', 'pending'].map(t => `<button class="pill ${ui.fset === t ? 'blue' : ''}" onclick="ui.fset='${t}';render()">${t === 'all' ? 'All' : 'Pending'}${t === 'pending' && S.incoming.length ? ` (${S.incoming.length})` : ''}</button>`).join('')}</div>`;
+  const seg = `<div class="seg">${[['all', 'الأصدقاء'], ['pending', `الطلبات${S.incoming.length ? ' (' + S.incoming.length + ')' : ''}`]].map(([t, l]) => `<button class="${ui.fset === t ? 'on' : ''}" onclick="ui.fset='${t}';render()">${l}</button>`).join('')}</div>`;
   let body;
   if (ui.fset === 'all') {
-    body = S.friends.map(f => row(f, `<button class="pill blue" onclick="openDM('${f.id}')">Message</button><button class="pill" onclick="blockUser('${f.id}')">Block</button><button class="pill danger" onclick="unfriend('${f.id}')">Remove</button>`)).join('')
-      || `<div class="empty"><b>No friends yet</b>Send a friend request from the Home tab.</div>`;
+    body = S.friends.length
+      ? `<div class="card">${S.friends.map(f => row(f, `<button class="btn main" onclick="openDM('${f.id}')">رسالة</button><button class="ib" title="حظر" onclick="blockUser('${f.id}')">${ic('block', 18)}</button><button class="ib" title="إزالة" onclick="unfriend('${f.id}')">${ic('unlink', 18)}</button>`)).join('')}</div>`
+      : empty('users', 'لا يوجد أصدقاء', 'أرسل طلب صداقة من زر +');
   } else {
-    body = `<div class="sec">Incoming — ${S.incoming.length}</div>` +
-      (S.incoming.map(r => row(S.P[r.from_id], `<button class="pill green" onclick="acceptReq('${r.id}','${r.from_id}')">Accept</button><button class="pill" onclick="declineReq('${r.id}')">Ignore</button>`, 'Wants to be your friend')).join('') || '<div class="note">No incoming requests.</div>') +
-      `<div class="sec">Outgoing — ${S.outgoing.length}</div>` +
-      (S.outgoing.map(r => row(S.P[r.to_id], `<button class="pill" onclick="cancelReq('${r.id}')">Cancel</button>`, 'Request sent')).join('') || '<div class="note">No outgoing requests.</div>');
+    body = `<div class="sec">طلبات واردة</div><div class="card">${S.incoming.map(r => row(S.P[r.from_id], `<button class="btn ok" onclick="acceptReq('${r.id}','${r.from_id}')">قبول</button><button class="btn" onclick="declineReq('${r.id}')">تجاهل</button>`, 'يريد إضافتك')).join('') || '<div class="note" style="padding:14px;color:var(--mut)">لا توجد طلبات واردة</div>'}</div>
+      <div class="sec">طلبات مرسلة</div><div class="card">${S.outgoing.map(r => row(S.P[r.to_id], `<button class="btn" onclick="cancelReq('${r.id}')">إلغاء</button>`, 'بانتظار الرد')).join('') || '<div class="note" style="padding:14px;color:var(--mut)">لا توجد طلبات مرسلة</div>'}</div>`;
   }
-  return { top: topBar('Friends', '', `<button class="ib" onclick="openSheet('addfriend')" aria-label="Add friend">${ic('addUser')}</button>`), body: seg + body, nav: true };
+  return { top: topBar('الأصدقاء', '', iconBtn('addUser', "openSheet('addfriend')", 'إضافة صديق')), body: seg + body, nav: true };
 }
 
-function serversView() {
-  const hues = ['#5865f2', '#eb459e', '#23a559', '#f0b232', '#00a8fc'];
-  const list = S.servers.map((s, i) => `<div class="li click" onclick="openServer('${s.id}')"><div style="width:48px;height:48px;background:${hues[i % 5]};border-radius:16px;font-weight:800;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(s.name[0].toUpperCase())}</div><div class="main2"><div class="n">${esc(s.name)}</div><div class="p">${s.owner_id === me ? 'Owner' : 'Member'}</div></div></div>`).join('')
-    || `<div class="empty"><b>No servers yet</b>Create one, or join with an invite code.</div>`;
-  const btns = `<div style="padding:14px 16px;display:flex;gap:8px"><button class="btn" style="margin-top:0;flex:1" onclick="openSheet('newserver')">Create server</button><button class="pill" style="padding:14px;margin-top:0" onclick="openSheet('joinserver')">Join</button></div>`;
-  return { top: topBar('Servers', '', `<button class="ib" onclick="openSheet('newserver')" aria-label="Create server">${ic('plus')}</button>`), body: list + btns, nav: true };
+function groupsView() {
+  const list = S.groups.length
+    ? `<div class="card">${S.groups.map(g => `<div class="item" onclick="openGroupChat('${g.id}')"><div class="ico" style="background:${grad(g.name)}">${ic('group', 20, '#fff')}</div><div class="im"><div class="n">${esc(g.name)}</div><div class="p">${g.owner_id === me ? 'أنت المالك' : 'عضو'}</div></div>${chevron()}</div>`).join('')}</div>`
+    : empty('group', 'لا توجد مجموعات', 'أنشئ مجموعة وأضف أصدقاءك');
+  return { top: topBar('المجموعات', '', iconBtn('plus', 'openNewGroup()', 'مجموعة جديدة')), body: `<div style="padding:12px">${list}</div>`, nav: true };
 }
 
-function serverView() {
-  if (!S.server) return { top: topBar('Loading…'), body: '', nav: false };
-  const s = S.server, owner = s.owner_id === me;
-  const top = topBar(esc(s.name), backBtn(`setTab('servers')`), owner ? `<button class="ib" onclick="makeInvite()" aria-label="Create invite code">${ic('link')}</button>` : '');
-  const chans = S.channels.map(c => `<div class="li click" onclick="openChannel('${c.id}')"><span style="color:var(--dim);width:22px;display:flex;justify-content:center">${ic('hash', 20)}</span><div class="main2"><div class="n">${esc(c.name)}</div></div></div>`).join('');
-  const mem = S.members.map(m => row(S.P[m], '', m === s.owner_id ? 'Owner' : 'Member')).join('');
-  const body = `<div class="sec">Channels</div>${chans}
-    <form class="row" style="padding:8px 12px" onsubmit="event.preventDefault();addChannel(this.c.value);this.c.value=''"><input class="inp" name="c" placeholder="new-channel" maxlength="20"><button class="pill blue">Add</button></form>
-    <div class="sec">Members — ${S.members.length}</div>${mem}
-    <div style="padding:16px">${owner
-      ? `<button class="pill danger" style="width:100%;padding:12px" onclick="deleteServer()">${ui.armDel === s.id ? 'Tap again to delete this server' : 'Delete server'}</button>`
-      : `<button class="pill danger" style="width:100%;padding:12px" onclick="leaveServer()">Leave server</button>`}</div>`;
-  return { top, body, nav: false };
+function groupChatView() {
+  const g = S.group;
+  const title = g ? esc(g.name) : 'المجموعة';
+  return chatBase(title, backBtn("setTab('groups')"), iconBtn('users', `openGroupInfo('${cur.id}')`, 'معلومات المجموعة'), 'اكتب رسالة للمجموعة');
 }
-
-function chatView() {
-  const dm = cur.kind === 'dm';
-  const chName = (S.channels.find(c => c.id === cur.id) || {}).name || 'channel';
-  const title = dm ? esc(dn(S.peer)) : `<span style="color:var(--dim)">#</span> ${esc(chName)}`;
-  const left = dm ? backBtn(`setTab('home')`) : backBtn(`openServer('${cur.sid}')`);
+function dmChatView() {
+  const name = esc(dn(S.peer));
+  return chatBase(name, backBtn("setTab('home')"), iconBtn('more', "openSheet('dmmenu')", 'خيارات'), 'اكتب رسالة لـ ' + esc(dn(S.peer)));
+}
+function chatBase(title, left, right, placeholder) {
   const list = S.msgs.map(m => {
+    const mine = m.sender_id === me;
     const p = S.P[m.sender_id];
-    return `<div class="msg">${avatar(dn(p), 'sm')}<div style="min-width:0;flex:1"><div><b>${esc(dn(p))}</b><span class="time">${timeOf(m.created_at)}</span></div><div class="txt">${esc(m.content || '')}</div></div></div>`;
-  }).join('') || `<div class="empty"><b>No messages yet</b>Say hi!</div>`;
-  const foot = `<div class="composer"><form class="cform" onsubmit="event.preventDefault();sendMsg()"><input id="comp" value="${esc(ui.draft)}" oninput="ui.draft=this.value" placeholder="Message ${dm ? '@' + esc(S.peer?.username || '') : '#' + esc(chName)}" autocomplete="off"><button class="send" aria-label="Send">${ic('send', 18)}</button></form></div>`;
-  return { top: topBar(title, left), body: `<div class="msgs">${list}</div>`, foot, nav: false };
+    return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : avatar(dn(p), 'sm')}<div class="bub">${cur.kind === 'grp' && !mine ? `<div class="who">${esc(dn(p))}</div>` : ''}<div class="t">${esc(m.content)}</div><div class="tm">${timeOf(m.created_at)}</div></div></div>`;
+  }).join('') || `<div class="empty"><b>لا توجد رسائل بعد</b>ابدأ المحادثة بكلمة لطيفة</div>`;
+  const emo = ui.emoji ? `<div class="emo">${EMO.map(e => `<button onclick="ui.draft+='${e}';render()" aria-label="${e}">${e}</button>`).join('')}</div>` : '';
+  const foot = `${emo}<div class="composer"><form class="cform" onsubmit="event.preventDefault();sendMsg()">
+    <button type="button" class="ib" onclick="openSheet('attach')" aria-label="إضافة">${ic('plus')}</button>
+    <input id="comp" value="${esc(ui.draft)}" oninput="ui.draft=this.value" placeholder="${placeholder}" autocomplete="off">
+    <button type="button" class="ib" onclick="openSheet('gift')" aria-label="هدية">${ic('gift', 20)}</button>
+    <button type="button" class="ib" onclick="ui.emoji=!ui.emoji;render()" aria-label="إيموجي">${ic('smile', 20)}</button>
+    <button class="send" aria-label="إرسال">${ic('send', 18, '#fff')}</button>
+  </form></div>`;
+  return { top: topBar(title, left, right), body: `<div class="chat">${list}</div>`, foot, nav: false, chat: true };
+}
+function groupInfoView() {
+  if (!S.group) return { top: topBar('جاري التحميل'), body: '', nav: false };
+  const g = S.group, owner = g.owner_id === me;
+  const mem = S.gmembers.map(m => row(S.P[m], '', m === g.owner_id ? 'المالك' : 'عضو')).join('');
+  const body = `<div class="hero" style="margin-top:14px"><div class="ico" style="width:72px;height:72px;border-radius:22px;background:${grad(g.name)}">${ic('group', 30, '#fff')}</div><div style="padding-bottom:4px"><div style="font-size:20px;font-weight:800">${esc(g.name)}</div><div class="p">${S.gmembers.length} أعضاء</div></div></div>
+    <div class="sec">الأعضاء</div><div class="card">${mem}</div>
+    <div class="form" style="margin-top:6px">
+      <button class="btn wide" onclick="openSheet('addmember')">${ic('addUser', 18)} إضافة صديق للمجموعة</button>
+      <button class="btn bad wide" onclick="${owner ? 'deleteGroup()' : 'leaveGroup()'}">${owner ? (ui.armDel === g.id ? 'اضغط مرة ثانية للتأكيد' : 'حذف المجموعة') : 'مغادرة المجموعة'}</button>
+    </div>`;
+  return { top: topBar('معلومات المجموعة', backBtn(`openGroupChat('${g.id}')`)), body, nav: false };
 }
 
 function youView() {
   const p = prof || {};
-  const body = `<div style="display:flex;align-items:center;gap:16px;padding:20px 16px">${avatar(dn(p), 'xl')}<div style="min-width:0"><div class="n" style="font-size:20px">${esc(dn(p))}</div><div class="p">@${esc(p.username)}</div></div></div>
-    <div class="sec">Edit profile</div>
-    <div style="padding:0 16px 8px;display:flex;flex-direction:column;gap:8px"><label>Display name</label><input class="inp" id="pdn" value="${esc(p.display_name || '')}" maxlength="20"><label>About me</label><textarea class="inp" id="pbio" rows="3" maxlength="160">${esc(p.bio || '')}</textarea><button class="pill blue" style="padding:12px" onclick="saveProfile()">Save profile</button></div>
-    <div style="padding:24px 16px"><button class="btn" style="background:var(--red);margin-top:0" onclick="logout()">Log out</button></div>`;
-  const dbg = `<div class="note">Account id: ${esc(me)}${S.err ? '<br>Error: ' + esc(S.err) : ''}</div>`;
-  return { top: topBar('You'), body: dbg + body, nav: true };
+  const isAdmin = !!p.is_admin;
+  const ssearch = `<div style="margin:0 12px 12px;display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0 12px;color:var(--mut)">${ic('search', 18)}<input placeholder="ابحث في الإعدادات" oninput="filterS(this.value)" style="flex:1;background:none;border:0;outline:none;padding:11px 0;color:var(--text);font-size:15px;min-width:0"></div>`;
+  const body = `<div class="banner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
+    <div class="hero">${avatar(dn(p), 'xl')}<div style="padding-bottom:6px;min-width:0"><div style="font-size:20px;font-weight:800">${esc(dn(p))}</div><div class="p">@${esc(p.username || '')}</div></div></div>
+    ${p.bio ? `<div class="note" style="margin:0 14px 12px;color:var(--text)">${esc(p.bio)}</div>` : ''}
+    ${ssearch}
+    <div class="card">
+      ${srow('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والبانر', 'profile', '#7c5cff')}
+    </div>
+    <div class="sec">الحساب والخصوصية</div>
+    <div class="card">
+      ${srow('user', 'حسابي', 'كلمة السر واسم المستخدم', 'account', '#4f8bff')}
+      ${srow('shield', 'الخصوصية والأمان', 'المحظورون', 'privacy', '#22c55e')}
+      ${srow('device', 'الأجهزة والجلسات', 'أين أنت مسجل الدخول', 'devices', '#06b6d4')}
+    </div>
+    ${isAdmin ? `<div class="sec">الإدارة</div><div class="card">${srow('crown', 'لوحة الإدارة', 'المستخدمون والإحصائيات', 'admin', '#f59e0b')}</div>` : ''}
+    <div class="sec">المساعدة</div>
+    <div class="card">
+      ${srow('help', 'مركز المساعدة', 'كيف يعمل التطبيق', 'help', '#ec4899')}
+      ${srow('info', 'ما الجديد', 'الإصدار 4.0', 'news', '#64748b')}
+    </div>
+    <div class="card"><div class="item" onclick="logout()"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('logout', 18, '#ef4444')}</div><div class="im"><div class="n dng">تسجيل الخروج</div></div></div></div>
+    <div style="height:18px"></div>`;
+  return { top: topBar('حسابي'), body, nav: true };
 }
-
-const BANNERS = { violet: 'linear-gradient(135deg,#5865f2,#9b59b6)', rose: 'linear-gradient(135deg,#eb459e,#f47b67)', mint: 'linear-gradient(135deg,#23a559,#7ee3b5)', amber: 'linear-gradient(135deg,#f0b232,#f47b67)', sky: 'linear-gradient(135deg,#00a8fc,#5865f2)' };
-Object.assign(P, {
-  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
-  device: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
-  block: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-  chevR: '<path d="M9 18l6-6-6-6"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'
-});
-function sico(n, c) { return `<span class="sico" style="background:${c}">${ic(n, 18)}</span>`; }
-function srow(n, label, sub, page, c) {
-  return `<div class="srow" data-l="${label.toLowerCase()}" onclick="goPage('${page}')">${sico(n, c)}<div class="smain"><div class="sn">${label}</div><div class="sp">${sub}</div></div><span style="color:var(--dim)">${ic('chevR', 18)}</span></div>`;
+function srow(icon, label, sub, page, color) {
+  return `<div class="item" data-l="${esc(label)}" onclick="goPage('${page}')"><div class="ico" style="background:${color}">${ic(icon, 18, '#fff')}</div><div class="im"><div class="n">${label}</div><div class="p">${sub}</div></div>${chevron()}</div>`;
 }
 function filterS(q) {
-  q = q.trim().toLowerCase();
-  document.querySelectorAll('[data-l]').forEach(el => { el.style.display = el.dataset.l.includes(q) ? '' : 'none'; });
+  q = q.trim();
+  document.querySelectorAll('[data-l]').forEach(el => { el.style.display = !q || el.dataset.l.includes(q) ? '' : 'none'; });
 }
-async function goPage(p) {
-  ui.page = p;
-  try { if (p === 'privacy') await loadBlocks(); } catch (e) { ui.toast = e.message; }
-  render();
-}
-async function loadBlocks() {
-  const { data } = await sb.from('blocks').select('blocked_id').eq('blocker_id', me);
-  S.blocked = (data || []).map(b => b.blocked_id);
-  await ensureProfs(S.blocked);
-}
-async function savePw(pw) {
-  if (pw.length < 6) return say('Password must be at least 6 characters.');
-  const { error } = await sb.auth.updateUser({ password: pw });
-  if (error) return say(error.message);
-  say('Password updated.');
-}
-async function saveProf2() {
-  const name = $('#pdn').value.trim();
-  const bio = $('#pbio').value.trim();
-  const banner = $('#pban').value;
-  if (!/^[a-zA-Z0-9_ ]{1,20}$/.test(name)) return say('Display name: up to 20 letters, numbers, spaces or _');
-  const { error } = await sb.from('profiles').update({ display_name: name, bio, banner }).eq('id', me);
-  if (error) return say(error.message);
-  prof = await fetchMe(); S.P[me] = prof;
-  say('Profile saved.');
-}
-async function blockUser(id) {
-  const { error } = await sb.from('blocks').insert({ blocker_id: me, blocked_id: id });
-  if (error && !error.message.includes('duplicate')) return say(error.message);
-  await sb.from('friendships').delete().or(`and(user_a.eq.${me},user_b.eq.${id}),and(user_a.eq.${id},user_b.eq.${me})`);
-  say('User blocked.');
-}
-async function unblockUser(id) {
-  await sb.from('blocks').delete().eq('blocker_id', me).eq('blocked_id', id);
-  await loadBlocks();
-  say('User unblocked.');
-}
-async function logoutOthers() {
-  const { error } = await sb.auth.signOut({ scope: 'others' });
-  say(error ? error.message : 'Other devices were logged out.');
-}
+
 function subPage(pg) {
-  const titles = { account: 'My account', profile: 'Edit profile', privacy: 'Privacy & safety', devices: 'Devices & sessions', help: 'Help center', news: "What's new" };
-  const top = topBar(titles[pg] || 'Settings', backBtn(`goPage('root')`));
+  const titles = { account: 'حسابي', profile: 'تعديل الملف الشخصي', privacy: 'الخصوصية والأمان', devices: 'الأجهزة والجلسات', help: 'مركز المساعدة', news: 'ما الجديد', admin: 'لوحة الإدارة' };
+  const top = topBar(titles[pg] || 'الإعدادات', backBtn("goPage('root')"));
   const p = prof || {};
   let body = '';
   if (pg === 'account') {
-    body = `<div class="sec">Username</div><div class="sgrp"><div class="srow"><div class="smain"><div class="sn">@${esc(p.username || '')}</div><div class="sp">Usernames cannot be changed</div></div></div></div>
-      <div class="sec">Change password</div>
-      <form class="sform" onsubmit="event.preventDefault();savePw(this.pw.value);this.pw.value=''"><input class="inp" name="pw" type="password" placeholder="New password (6+ characters)" minlength="6" required><button class="btn">Update password</button></form>`;
+    body = `<div class="sec">اسم المستخدم</div><div class="card"><div class="item static"><div class="im"><div class="n" dir="ltr" style="text-align:right">@${esc(p.username || '')}</div><div class="p">لا يمكن تغيير اسم المستخدم</div></div></div></div>
+      <div class="sec">تغيير كلمة السر</div>
+      <form class="form" onsubmit="savePw(event)"><input class="inp" name="pw" type="password" minlength="6" placeholder="كلمة سر جديدة (6 أحرف على الأقل)" dir="ltr"><button class="btn main wide">حفظ كلمة السر</button></form>`;
   } else if (pg === 'profile') {
-    body = `<div class="ybanner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
-      <div class="yhead">${avatar(dn(p), 'xl')}</div>
-      <form class="sform" style="margin-top:10px" onsubmit="event.preventDefault();saveProf2()">
-        <label>Display name</label><input class="inp" id="pdn" value="${esc(p.display_name || '')}" maxlength="20">
-        <label>About me</label><textarea class="inp" id="pbio" rows="3" maxlength="160">${esc(p.bio || '')}</textarea>
-        <label>Banner</label><select class="inp" id="pban">${Object.keys(BANNERS).map(b => `<option value="${b}" ${p.banner === b ? 'selected' : ''}>${b}</option>`).join('')}</select>
-        <button class="btn">Save profile</button>
+    body = `<div class="banner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
+      <div class="hero">${avatar(dn(p), 'xl')}</div>
+      <form class="form" style="margin-top:8px" onsubmit="saveProfile(event)">
+        <label>الاسم المعروض</label><input class="inp" name="dn" value="${esc(p.display_name || '')}" maxlength="20">
+        <label>نبذة عني</label><textarea class="inp" name="bio" rows="3" maxlength="160">${esc(p.bio || '')}</textarea>
+        <label>لون البانر</label><select class="inp" name="ban">${Object.keys(BANNERS).map(b => `<option value="${b}" ${p.banner === b ? 'selected' : ''}>${BANNER_NAMES[b]}</option>`).join('')}</select>
+        <button class="btn main wide" style="margin-top:12px">حفظ الملف الشخصي</button>
       </form>`;
   } else if (pg === 'privacy') {
-    const list = (S.blocked || []).map(id => row(S.P[id], `<button class="pill" onclick="unblockUser('${id}')">Unblock</button>`, 'Blocked')).join('');
-    body = `<div class="sec">Blocked users — ${(S.blocked || []).length}</div>${list || '<div class="note">You have not blocked anyone.</div>'}
-      <div class="note">Blocking removes the friendship and stops friend requests between you two.</div>`;
+    const list = S.blocked.map(id => row(S.P[id], `<button class="btn" onclick="unblockUser('${id}')">رفع الحظر</button>`, 'محظور')).join('');
+    body = `<div class="sec">المحظورون — ${S.blocked.length}</div><div class="card">${list || '<div style="padding:14px;color:var(--mut)">لم تحظر أحداً</div>'}</div>
+      <div class="note">الحظر يزيل الصداقة ويمنع طلبات جديدة بينكم.</div>`;
   } else if (pg === 'devices') {
-    body = `<div class="sec">This device</div><div class="sgrp"><div class="srow">${sico('device', '#00a8fc')}<div class="smain"><div class="sn">${esc(navigator.platform || 'Web browser')}</div><div class="sp">Signed in now</div></div></div></div>
-      <div class="sec">Other devices</div><div class="sgrp"><div class="srow click" onclick="logoutOthers()">${sico('logout', '#f23f43')}<div class="smain"><div class="sn danger">Log out other devices</div><div class="sp">Ends sessions on every other device</div></div></div></div>`;
+    body = `<div class="sec">هذا الجهاز</div><div class="card"><div class="item static"><div class="ico" style="background:rgba(6,182,212,.15)">${ic('device', 18, '#06b6d4')}</div><div class="im"><div class="n">متصفح الويب</div><div class="p">مسجل الدخول الآن</div></div></div></div>
+      <div class="sec">أجهزة أخرى</div><div class="card"><div class="item" onclick="logoutOthers()"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('logout', 18, '#ef4444')}</div><div class="im"><div class="n dng">تسجيل الخروج من الأجهزة الأخرى</div><div class="p">ينهي كل الجلسات الأخرى</div></div></div></div>`;
   } else if (pg === 'help') {
-    body = `<div class="hcard"><b>Friends and messages</b><p>Add friends by username from the Home tab. You can message friends directly.</p></div>
-      <div class="hcard"><b>Servers</b><p>Create a server, add channels, and share an invite code from the server page.</p></div>
-      <div class="hcard"><b>Your data</b><p>Accounts, messages and servers are stored on the server, so everyone sees the same data.</p></div>`;
+    body = `<div class="card" style="padding:16px;line-height:1.8"><b>الأصدقاء والرسائل</b><div class="p" style="white-space:normal">أضف أصدقاء باسم المستخدم من زر +، ثم راسلهم مباشرة.</div></div>
+      <div class="card" style="padding:16px;line-height:1.8"><b>المجموعات</b><div class="p" style="white-space:normal">أنشئ مجموعة واختر أصدقاءك، وأضف أو أزل الأعضاء من صفحة المعلومات.</div></div>
+      <div class="card" style="padding:16px;line-height:1.8"><b>حسابك</b><div class="p" style="white-space:normal">الحسابات والرسائل محفوظة على الخادم، فتشوفها من أي جهاز تسجل دخوله.</div></div>`;
   } else if (pg === 'news') {
-    body = `<div class="hcard"><b>Version 4.0</b><p>Connected to the server: real accounts, friends, messages, servers, invite codes, and a new settings page.</p></div>`;
+    body = `<div class="card" style="padding:16px;line-height:1.8"><b>الإصدار 4.0</b><div class="p" style="white-space:normal">مجموعات بدل السيرفرات، وتسجيل بالبريد مع رمز تأكيد، وتصميم جديد، ولوحة إدارة.</div></div>`;
+  } else if (pg === 'admin') {
+    if (!p.is_admin) return { top, body: empty('crown', 'غير مسموح', 'هذه الصفحة للمشرفين فقط'), nav: true };
+    const users = S.users.map(u => row(u, u.id === me ? '' : `<button class="btn ${u.is_admin ? 'bad' : 'ok'}" onclick="toggleAdmin('${u.id}',${!!u.is_admin})">${u.is_admin ? 'إزالة الإشراف' : 'تعيين مشرف'}</button>`, (u.is_admin ? 'مشرف · ' : '') + '@' + u.username)).join('');
+    body = `<div class="stats"><div class="stat"><b>${S.users.length}</b><span>مستخدم</span></div><div class="stat"><b>${S.stats.groups || 0}</b><span>مجموعة</span></div></div>
+      <div class="sec">المستخدمون</div><div class="card">${users}</div>`;
   }
-  return { top, body, nav: true };
-}
-function youHub() {
-  const pg = ui.page || 'root';
-  if (pg !== 'root') { if (pg === 'privacy' && !S.blocked) S.blocked = []; return subPage(pg); }
-  const p = prof || {};
-  const top = topBar('You');
-  const body = `<div class="ybanner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
-    <div class="yhead">${avatar(dn(p), 'xl')}<div style="padding-bottom:6px;min-width:0"><div class="yname">${esc(dn(p))}</div><div class="p">@${esc(p.username || '')}</div></div></div>
-    <div class="ssearch">${ic('search', 18)}<input placeholder="Search settings" oninput="filterS(this.value)" aria-label="Search settings"></div>
-    <div class="sgrp">
-      <div class="srow" data-l="edit profile" onclick="goPage('profile')">${sico('edit', '#5865f2')}<div class="smain"><div class="sn">Edit profile</div><div class="sp">Name, about me, banner</div></div><span style="color:var(--dim)">${ic('chevR', 18)}</span></div>
-    </div>
-    <div class="sec">User settings</div>
-    <div class="sgrp">
-      ${srow('user', 'My account', 'Password, username', 'account', '#5865f2')}
-      ${srow('shield', 'Privacy & safety', 'Blocked users', 'privacy', '#23a559')}
-      ${srow('device', 'Devices & sessions', 'Where you are signed in', 'devices', '#00a8fc')}
-    </div>
-    <div class="sec">Help</div>
-    <div class="sgrp">
-      ${srow('help', 'Help center', 'How Chatter works', 'help', '#eb459e')}
-      ${srow('info', "What's new", 'Version 4.0', 'news', '#80848e')}
-    </div>
-    <div class="sgrp"><div class="srow click" data-l="log out" onclick="logout()">${sico('logout', '#f23f43')}<div class="smain"><div class="sn danger">Log out</div></div></div></div>
-    <div class="sec">Developer</div>
-    <div class="sgrp">
-      <div class="srow">${sico('info', '#80848e')}<div class="smain"><div class="sn">App version</div></div><span class="sv">Chatter 4.0 (web)</span></div>
-      <div class="srow">${sico('device', '#80848e')}<div class="smain"><div class="sn">Device</div></div><span class="sv">${esc(navigator.platform || 'Unknown')}</span></div>
-    </div>
-    <div style="height:24px"></div>`;
-  return { top, body, nav: true };
+  return { top, body, nav: pg === 'admin' };
 }
 
 function view() {
-  if (tab === 'chat') return chatView();
-  if (tab === 'server') return serverView();
+  if (tab === 'chat') return cur.kind === 'grp' ? groupChatView() : dmChatView();
+  if (tab === 'group') return groupInfoView();
   if (tab === 'friends') return friendsView();
-  if (tab === 'servers') return serversView();
-  if (tab === 'you') return youHub();
+  if (tab === 'groups') return groupsView();
+  if (tab === 'you') return ui.page && ui.page !== 'root' ? subPage(ui.page) : youView();
   return homeView();
 }
 
 function navHtml() {
-  const tabs = [['home', 'chat', 'Home'], ['friends', 'users', 'Friends'], ['servers', 'grid', 'Servers'], ['you', 'user', 'You']];
-  const on = t => tab === t || (tab === 'chat' && t === 'home') || (tab === 'server' && t === 'servers');
-  return `<nav class="nav">${tabs.map(([t, n, l]) => `<button class="${on(t) ? 'on' : ''}" onclick="setTab('${t}')"><span class="pillic">${ic(n, 22)}</span>${l}</button>`).join('')}</nav>`;
+  const tabs = [['home', 'chat', 'الرئيسية'], ['friends', 'users', 'الأصدقاء'], ['groups', 'group', 'المجموعات'], ['you', 'user', 'حسابي']];
+  const reqs = S.incoming.length;
+  return `<nav class="nav">${tabs.map(([t, n, l]) => `<button class="${tab === t || (tab === 'chat' && t === 'home') || (tab === 'group' && t === 'groups') ? 'on' : ''}" onclick="setTab('${t}')"><span class="pl">${ic(n, 22)}</span>${l}${t === 'friends' && reqs ? `<span class="badge">${reqs}</span>` : ''}</button>`).join('')}</nav>`;
 }
 
 function sheetHtml() {
-  const c = {
-    addfriend: `<h3>Add friend</h3><div class="box"><p class="note" style="padding:0 0 12px">Enter a username to send a friend request.</p><form class="row" onsubmit="event.preventDefault();addFriend(this.u.value)"><input class="inp" name="u" placeholder="Username" autocomplete="off"><button class="pill blue" style="padding:12px 16px">Send</button></form></div>`,
-    newserver: `<h3>Create a server</h3><div class="box"><form onsubmit="event.preventDefault();createServer(this.n.value)"><label>Server name</label><input class="inp" name="n" maxlength="24" required><button class="btn">Create</button></form></div>`,
-    joinserver: `<h3>Join a server</h3><div class="box"><form onsubmit="event.preventDefault();joinServer(this.c.value)"><label>Invite code or link</label><input class="inp" name="c" required><button class="btn">Join</button></form></div>`,
-    invite: `<h3>Invite code</h3><div class="box"><p class="note" style="padding:0 0 8px">Send this code to your friend. They paste it in Join a server.</p><div class="code">${esc(ui.invite)}</div><button class="btn" onclick="copyCode()">Copy code</button></div>`
-  }[ui.sheet] || '';
-  return `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div><div style="width:40px;height:4px;border-radius:2px;background:var(--dim);margin:0 auto 10px"></div>${c}</div></div>`;
+  const s = ui.sheet;
+  let c = '';
+  if (s === 'addfriend') {
+    c = `<h3>إضافة صديق</h3><form class="form" onsubmit="event.preventDefault();addFriend(this.u.value)"><label>اسم المستخدم</label><div style="display:flex;gap:8px"><input class="inp" name="u" required autocomplete="off" dir="ltr"><button class="btn main">إرسال</button></div></form>`;
+  } else if (s === 'newgroup') {
+    const list = S.friends.map(f => `<div class="item" onclick="toggleSel('${f.id}')">${avatar(dn(f), 'sm')}<div class="im"><div class="n">${esc(dn(f))}</div></div><span class="pick ${ui.selMembers.includes(f.id) ? 'on' : ''}">${ui.selMembers.includes(f.id) ? ic('check', 14, '#fff') : ''}</span></div>`).join('');
+    c = `<h3>مجموعة جديدة</h3><form class="form" onsubmit="event.preventDefault();createGroup(this.gn.value)"><label>اسم المجموعة</label><input class="inp" name="gn" maxlength="30" required>
+      <label>أضف أصدقاء (${ui.selMembers.length})</label><div class="card" style="margin:0">${list || '<div style="padding:14px;color:var(--mut)">أضف أصدقاء أولاً</div>'}</div>
+      <button class="btn main wide" style="margin-top:12px">إنشاء المجموعة</button></form>`;
+  } else if (s === 'addmember') {
+    const cand = S.friends.filter(f => !S.gmembers.includes(f.id));
+    c = `<h3>إضافة صديق</h3>` + (cand.map(f => row(f, `<button class="btn main" onclick="addMember('${f.id}')">إضافة</button>`)).join('') || '<div style="padding:14px;color:var(--mut)">كل أصدقائك في المجموعة</div>');
+  } else if (s === 'attach') {
+    c = `<h3>إضافة</h3>
+      <div class="card" style="margin:0 12px">
+        <div class="item" onclick="say('إرسال الصور قريباً')"><div class="ico" style="background:linear-gradient(135deg,#22c55e,#06b6d4)">${ic('image', 18, '#fff')}</div><div class="im"><div class="n">صورة</div><div class="p">قريباً</div></div></div>
+        <div class="item" onclick="openSheet('gift')"><div class="ico" style="background:linear-gradient(135deg,#ec4899,#f59e0b)">${ic('gift', 18, '#fff')}</div><div class="im"><div class="n">هدية</div><div class="p">أرسل هدية للمحادثة</div></div></div>
+        <div class="item" onclick="ui.sheet=null;ui.emoji=true;render()"><div class="ico" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)">${ic('smile', 18, '#fff')}</div><div class="im"><div class="n">إيموجي</div><div class="p">لوحة الإيموجي</div></div></div>
+      </div>`;
+  } else if (s === 'gift') {
+    c = `<h3>أرسل هدية</h3>` + GIFTS.map(g => `<div class="item" onclick="sendGift('${g}')"><div class="im"><div class="n">${g}</div></div></div>`).join('');
+  } else if (s === 'dmmenu') {
+    c = `<h3>${esc(dn(S.peer))}</h3>
+      <div class="item" onclick="ui.sheet=null;render();reportNote()"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('flag', 18, '#ef4444')}</div><div class="im"><div class="n dng">إبلاغ</div></div></div>
+      <div class="item" onclick="blockUser('${cur.id}')"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('block', 18, '#ef4444')}</div><div class="im"><div class="n dng">حظر</div></div></div>`;
+  }
+  return `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div><div class="grip"></div>${c}</div></div>`;
 }
+function reportNote() { say('تم استلام البلاغ، شكراً'); }
 
 function render() {
   const app = $('#app');
   if (!me) { app.innerHTML = authView(); return; }
   let v;
   try { v = view(); }
-  catch (e) { v = { top: topBar('Error'), body: `<div class="empty"><b>Something went wrong</b>${esc(e.message)}</div>`, nav: true }; }
+  catch (e) { v = { top: topBar('خطأ'), body: `<div class="empty"><b>حدث خطأ</b>${esc(e.message)}</div>`, nav: true }; }
   app.innerHTML = v.top +
     `<div class="scroll" id="scr">${v.body}</div>` +
     (v.foot || '') +
     (v.nav ? navHtml() : '') +
     (ui.sheet ? sheetHtml() : '') +
     (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
-  const sc = $('#scr');
-  if (cur.kind && sc) sc.scrollTop = sc.scrollHeight;
+  const sc = document.getElementById('scr');
+  if (v.chat && sc) sc.scrollTop = sc.scrollHeight;
 }
 
 (async () => {
