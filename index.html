@@ -106,6 +106,9 @@ label{display:block;font-size:12px;color:var(--mut);margin:12px 2px 6px;font-wei
 .code{font-family:ui-monospace,Menlo,monospace;background:var(--s2);border:1px solid var(--line);padding:12px;border-radius:12px;word-break:break-all;margin:6px 12px 12px;direction:ltr}
 .pick{width:22px;height:22px;border-radius:8px;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pick.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.bk{display:flex}
+html[dir=ltr] .flip{transform:none}
+html[dir=ltr] .bk{transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -157,12 +160,13 @@ const P = {
   check: '<path d="M20 6L9 17l-5-5"/>',
   x: '<path d="M18 6L6 18M6 6l12 12"/>',
   flag: '<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   more: '<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>'
 };
 const ic = (n, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const chevron = () => `<span class="flip" style="color:var(--dim)">${ic('back', 18)}</span>`;
 const iconBtn = (n, fn, label) => `<button class="ib" onclick="${fn}" aria-label="${label}">${ic(n)}</button>`;
-const backBtn = fn => `<button class="ib" onclick="${fn}" aria-label="رجوع">${ic('back')}</button>`;
+const backBtn = fn => `<button class="ib" onclick="${fn}" aria-label="رجوع"><span class="bk">${ic('back')}</span></button>`;
 const topBar = (title, left = '', right = '') => `<div class="top">${left}<div class="t">${title}</div>${right}</div>`;
 
 let me = null, prof = null, tab = 'home', cur = {}, liveOn = false;
@@ -233,7 +237,7 @@ async function loadBlocks() {
 }
 async function loadAdmin() {
   if (!prof || !prof.is_admin) return;
-  const { data } = await sb.from('profiles').select('id,username,display_name,is_admin,created_at').order('created_at', { ascending: false });
+  const { data } = await sb.from('profiles').select('id,username,display_name,is_admin,created_at,warnings,timeout_until,banned_until').order('created_at', { ascending: false });
   S.users = data || [];
   const { count } = await sb.from('groups').select('id', { count: 'exact', head: true });
   S.stats = { groups: count || 0 };
@@ -251,6 +255,12 @@ async function startSession() {
     prof = await fetchMe();
   }
   S.P[me] = prof;
+  if (prof.banned_until && (prof.banned_until === 'infinity' || new Date(prof.banned_until) > new Date())) {
+    const b = prof.banned_until;
+    await sb.auth.signOut(); me = null; prof = null;
+    ui.err = b === 'infinity' ? 'حسابك محظور بشكل دائم' : 'حسابك محظور حتى ' + new Date(b).toLocaleString('ar');
+    return render();
+  }
   tab = 'home'; cur = {}; ui.page = null; ui.err = ''; ui.otp = null;
   live();
   show();
@@ -369,6 +379,7 @@ async function unblockUser(id) {
 // ---------- Messages ----------
 async function sendMsg() {
   const t = ui.draft.trim();
+  if (prof?.timeout_until && (prof.timeout_until === 'infinity' || new Date(prof.timeout_until) > new Date())) return say('أنت موقوف مؤقتاً من الإرسال');
   if (!t) return;
   let error;
   if (cur.kind === 'dm') {
@@ -551,7 +562,8 @@ function youView() {
   const p = prof || {};
   const isAdmin = !!p.is_admin;
   const ssearch = `<div style="margin:0 12px 12px;display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0 12px;color:var(--mut)">${ic('search', 18)}<input placeholder="ابحث في الإعدادات" oninput="filterS(this.value)" style="flex:1;background:none;border:0;outline:none;padding:11px 0;color:var(--text);font-size:15px;min-width:0"></div>`;
-  const body = `<div class="banner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
+  const notice = p.notice ? `<div class="card" style="border-color:#f59e0b;background:rgba(245,158,11,.1)"><div class="item static"><div class="im"><div class="n">تنبيه من الإدارة</div><div class="p" style="white-space:normal">${esc(p.notice)}</div></div><button class="btn" onclick="clearNotice()">حسناً</button></div></div>` : '';
+  const body = notice + `<div class="banner" style="background:${BANNERS[p.banner] || BANNERS.violet}"></div>
     <div class="hero">${avatar(dn(p), 'xl')}<div style="padding-bottom:6px;min-width:0"><div style="font-size:20px;font-weight:800">${esc(dn(p))}</div><div class="p">@${esc(p.username || '')}</div></div></div>
     ${p.bio ? `<div class="note" style="margin:0 14px 12px;color:var(--text)">${esc(p.bio)}</div>` : ''}
     ${ssearch}
@@ -570,6 +582,7 @@ function youView() {
       ${srow('help', 'مركز المساعدة', 'كيف يعمل التطبيق', 'help', '#ec4899')}
       ${srow('info', 'ما الجديد', 'الإصدار 4.0', 'news', '#64748b')}
     </div>
+    <div class="card"><div class="item" onclick="toggleLang()"><div class="ico" style="background:#334155">${ic('globe', 18, '#fff')}</div><div class="im"><div class="n">Language · اللغة</div><div class="p">${lang === 'ar' ? 'العربية — اضغط للتبديل إلى English' : 'English — tap to switch to العربية'}</div></div></div></div>
     <div class="card"><div class="item" onclick="logout()"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('logout', 18, '#ef4444')}</div><div class="im"><div class="n dng">تسجيل الخروج</div></div></div></div>
     <div style="height:18px"></div>`;
   return { top: topBar('حسابي'), body, nav: true };
@@ -615,7 +628,7 @@ function subPage(pg) {
     body = `<div class="card" style="padding:16px;line-height:1.8"><b>الإصدار 4.0</b><div class="p" style="white-space:normal">مجموعات بدل السيرفرات، وتسجيل بالبريد مع رمز تأكيد، وتصميم جديد، ولوحة إدارة.</div></div>`;
   } else if (pg === 'admin') {
     if (!p.is_admin) return { top, body: empty('crown', 'غير مسموح', 'هذه الصفحة للمشرفين فقط'), nav: true };
-    const users = S.users.map(u => row(u, u.id === me ? '' : `<button class="btn ${u.is_admin ? 'bad' : 'ok'}" onclick="toggleAdmin('${u.id}',${!!u.is_admin})">${u.is_admin ? 'إزالة الإشراف' : 'تعيين مشرف'}</button>`, (u.is_admin ? 'مشرف · ' : '') + '@' + u.username)).join('');
+    const users = S.users.map(u => row(u, u.id === me ? '' : `<button class="btn ${u.is_admin ? 'bad' : 'ok'}" onclick="openUserAct('${u.id}')">إجراءات</button>`, (u.is_admin ? 'مشرف · ' : '') + '@' + u.username)).join('');
     body = `<div class="stats"><div class="stat"><b>${S.users.length}</b><span>مستخدم</span></div><div class="stat"><b>${S.stats.groups || 0}</b><span>مجموعة</span></div></div>
       <div class="sec">المستخدمون</div><div class="card">${users}</div>`;
   }
@@ -659,6 +672,23 @@ function sheetHtml() {
       </div>`;
   } else if (s === 'gift') {
     c = `<h3>أرسل هدية</h3>` + GIFTS.map(g => `<div class="item" onclick="sendGift('${g}')"><div class="im"><div class="n">${g}</div></div></div>`).join('');
+  } else if (s === 'useract') {
+    const t = ui.target || {};
+    const u = S.users.find(x => x.id === t.id) || {};
+    const live = d => d && (d === 'infinity' || new Date(d) > new Date());
+    const st = [u.is_admin ? 'مشرف' : '', live(u.banned_until) ? 'محظور' : '', live(u.timeout_until) ? 'موقوف' : '', u.warnings ? 'إنذارات: ' + u.warnings : ''].filter(Boolean).join(' · ') || 'بدون إجراءات';
+    const opt = (label, call, cls = '') => `<div class="item" onclick="${call}"><div class="im"><div class="n ${cls}">${label}</div></div></div>`;
+    c = `<h3>${esc(u.display_name || u.username || 'مستخدم')}</h3><div class="p" style="padding:0 16px 10px">${esc(st)}</div>` +
+      opt('إنذار', "adminAct('warn')") +
+      opt('تايم أوت 10 دقائق', "adminAct('timeout',10)") +
+      opt('تايم أوت ساعة', "adminAct('timeout',60)") +
+      opt('تايم أوت يوم', "adminAct('timeout',1440)") +
+      opt('حظر مؤقت يوم', "adminAct('ban',1440)", 'dng') +
+      opt('حظر مؤقت أسبوع', "adminAct('ban',10080)", 'dng') +
+      opt('حظر دائم', "adminAct('ban',0)", 'dng') +
+      opt('رفع الحظر والتايم أوت', "adminAct('clear')") +
+      opt('مسح الإنذارات', "adminAct('clearwarn')") +
+      opt(u.is_admin ? 'إزالة الإشراف' : 'تعيين مشرف', `toggleAdmin('${u.id}',${!!u.is_admin})`);
   } else if (s === 'dmmenu') {
     c = `<h3>${esc(dn(S.peer))}</h3>
       <div class="item" onclick="ui.sheet=null;render();reportNote()"><div class="ico" style="background:rgba(239,68,68,.15)">${ic('flag', 18, '#ef4444')}</div><div class="im"><div class="n dng">إبلاغ</div></div></div>
@@ -668,9 +698,89 @@ function sheetHtml() {
 }
 function reportNote() { say('تم استلام البلاغ، شكراً'); }
 
+let lang = localStorage.getItem('chatter-lang') || 'ar';
+const EN_MAP = [
+  ['الرئيسية','Home'],['الأصدقاء','Friends'],['المجموعات','Groups'],['حسابي','My account'],
+  ['إضافة صديق','Add friend'],['مجموعة جديدة','New group'],['الطلبات','Requests'],['جاري التحميل','Loading'],
+  ['معلومات المجموعة','Group info'],['الحساب والخصوصية','Account & privacy'],['الإدارة','Admin'],['المساعدة','Help'],
+  ['تعديل الملف الشخصي','Edit profile'],['كلمة السر واسم المستخدم','Password and username'],['الخصوصية والأمان','Privacy & safety'],
+  ['المحظورون','Blocked users'],['الأجهزة والجلسات','Devices & sessions'],['أين أنت مسجل الدخول','Where you are signed in'],
+  ['لوحة الإدارة','Admin panel'],['المستخدمون والإحصائيات','Users and stats'],['مركز المساعدة','Help center'],
+  ['كيف يعمل التطبيق','How the app works'],['ما الجديد',"What's new"],['الإصدار 4.0','Version 4.0'],['تسجيل الخروج','Log out'],
+  ['اسم المستخدم','Username'],['الاسم المعروض','Display name'],['نبذة عني','About me'],['لون البانر','Banner color'],
+  ['حفظ الملف الشخصي','Save profile'],['تغيير كلمة السر','Change password'],['كلمة سر جديدة (6 أحرف على الأقل)','New password (6+ characters)'],
+  ['حفظ كلمة السر','Save password'],['لا يمكن تغيير اسم المستخدم','Username cannot be changed'],['رفع الحظر','Unblock'],
+  ['محظور','Blocked'],['لم تحظر أحداً','You have not blocked anyone'],['الحظر يزيل الصداقة ويمنع طلبات جديدة بينكم.','Blocking removes the friendship and blocks new requests.'],
+  ['هذا الجهاز','This device'],['متصفح الويب','Web browser'],['مسجل الدخول الآن','Signed in now'],['أجهزة أخرى','Other devices'],
+  ['تسجيل الخروج من الأجهزة الأخرى','Log out other devices'],['ينهي كل الجلسات الأخرى','Ends all other sessions'],
+  ['طلبات واردة','Incoming requests'],['طلبات مرسلة','Sent requests'],['يريد إضافتك','Wants to add you'],['بانتظار الرد','Pending'],
+  ['قبول','Accept'],['تجاهل','Ignore'],['إلغاء','Cancel'],['رسالة','Message'],['حظر','Block'],['إزالة','Remove'],['إضافة','Add'],
+  ['إرسال','Send'],['إنشاء المجموعة','Create group'],['اسم المجموعة','Group name'],['أضف أصدقاء أولاً','Add friends first'],
+  ['أضف أصدقاء','Add friends'],['حذف المجموعة','Delete group'],['اضغط مرة ثانية للتأكيد','Tap again to confirm'],['مغادرة المجموعة','Leave group'],
+  ['إضافة صديق للمجموعة','Add friend to group'],['المالك','Owner'],['أنت المالك','You are the owner'],['عضو','Member'],['الأعضاء','Members'],
+  ['لا توجد محادثات بعد','No conversations yet'],['أضف صديقاً من زر + فوق','Add a friend with the + button'],['لا توجد مجموعات','No groups'],
+  ['أنشئ مجموعة من تبويب المجموعات','Create a group from the Groups tab'],['لا يوجد أصدقاء','No friends yet'],
+  ['أرسل طلب صداقة من زر +','Send a friend request with +'],['لا توجد طلبات واردة','No incoming requests'],['لا توجد طلبات مرسلة','No sent requests'],
+  ['لا توجد رسائل بعد','No messages yet'],['ابدأ المحادثة بكلمة لطيفة','Start with a friendly message'],['اكتب رسالة للمجموعة','Write a message to the group'],
+  ['اكتب رسالة لـ ','Message '],['الرسائل الصوتية قريباً','Voice messages coming soon'],['إرسال الصور قريباً','Photos coming soon'],
+  ['صورة','Photo'],['قريباً','Soon'],['هدية','Gift'],['أرسل هدية للمحادثة','Send a gift to the chat'],['أرسل هدية','Send a gift'],
+  ['إيموجي','Emoji'],['لوحة الإيموجي','Emoji panel'],['خيارات','Options'],['إبلاغ','Report'],
+  ['تم استلام البلاغ، شكراً','Report received, thank you'],['لا يمكن الإرسال، لازم تكونون أصدقاء','Cannot send, you must be friends'],
+  ['إنشاء حساب','Create account'],['أهلاً بعودتك','Welcome back'],['سجّل دخولك بالبريد وكلمة السر','Sign in with your email and password'],
+  ['اختر اسم مستخدم وبريد وكلمة سر، وسنرسل لك رابط تأكيد','Choose a username, email and password. We will send you a confirmation link.'],
+  ['البريد الإلكتروني','Email'],['كلمة السر','Password'],['إرسال رمز التأكيد','Send confirmation code'],['تسجيل الدخول','Sign in'],
+  ['لديك حساب؟','Have an account?'],['ليس لديك حساب؟',"Don't have an account?"],['المستخدمون','Users'],['مستخدم','user'],
+  ['مجموعة','group'],['مشرف','Admin'],['تعيين مشرف','Make admin'],['إزالة الإشراف','Remove admin'],['إجراءات','Actions'],
+  ['غير مسموح','Not allowed'],['هذه الصفحة للمشرفين فقط','This page is for admins only'],['حدث خطأ','Something went wrong'],
+  ['إنذار','Warning'],['تايم أوت 10 دقائق','Timeout 10 min'],['تايم أوت ساعة','Timeout 1 hour'],['تايم أوت يوم','Timeout 1 day'],
+  ['حظر مؤقت يوم','Temp ban 1 day'],['حظر مؤقت أسبوع','Temp ban 1 week'],['حظر دائم','Permanent ban'],
+  ['رفع الحظر والتايم أوت','Lift ban and timeout'],['مسح الإنذارات','Clear warnings'],['تنبيه من الإدارة','Notice from admin'],['حسناً','OK'],
+  ['تم تطبيق الإجراء','Action applied'],['أصبح مشرفاً','Now an admin'],['أزيلت صلاحية المشرف','Admin removed'],
+  ['تم حفظ الملف الشخصي','Profile saved'],['تم تغيير كلمة السر','Password changed'],['تم إرسال طلب الصداقة','Friend request sent'],
+  ['أنتم أصدقاء بالفعل','You are already friends'],['لا يوجد مستخدم بهذا الاسم','No user with this name'],['ما تقدر تضيف نفسك',"You can't add yourself"],
+  ['تم الحظر','Blocked'],['تم رفع الحظر','Unblocked'],['تمت إزالة الصديق','Friend removed'],['أصبحتم أصدقاء','You are now friends'],
+  ['تم تجاهل الطلب','Request ignored'],['تم إلغاء الطلب','Request cancelled'],['أرسل لك طلباً، اقبله من قائمة الطلبات','Sent you a request, accept it in Requests'],
+  ['تم تسجيل الخروج من الأجهزة الأخرى','Logged out of other devices'],['تم التحديث','Updated'],['تم','Done'],
+  ['اللغة','Language'],['العربية','Arabic'],['English','English'],['الحساب','Account'],['تحدث','Talk'],
+  ['حسابك','Your account'],['الأصدقاء والرسائل','Friends and messages'],['أنت موقوف مؤقتاً من الإرسال','You are temporarily muted from sending'],
+  ['حسابك محظور بشكل دائم','Your account is permanently banned'],['حسابك محظور حتى ','Your account is banned until '],
+  ['الرمز غلط أو انتهت صلاحيته','Wrong or expired code'],['البريد أو كلمة السر غلط','Wrong email or password'],
+  ['كلمة السر 6 أحرف على الأقل','Password must be at least 6 characters'],['اكتب اسم المستخدم أولاً','Type a username first'],
+  ['الحالة','Status'],['ابحث في الإعدادات','Search settings'],['تعديل الملف الشخصي','Edit profile']
+];
+const EN_SORTED = EN_MAP.slice().sort((a, b) => b[0].length - a[0].length);
+function L(h) {
+  if (lang !== 'en') return h;
+  EN_SORTED.forEach(([a, b]) => { h = h.split(a).join(b); });
+  return h;
+}
+function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('chatter-lang', lang); render(); }
+function openUserAct(id) { ui.target = { id }; ui.sheet = 'useract'; render(); }
+async function adminAct(kind, mins) {
+  const id = ui.target.id;
+  ui.sheet = null;
+  const at = m => new Date(Date.now() + m * 60000).toISOString();
+  let patch = {};
+  if (kind === 'warn') {
+    const u = S.users.find(x => x.id === id) || {};
+    patch = { warnings: (u.warnings || 0) + 1, notice: 'تلقيت إنذاراً من الإدارة. يرجى الالتزام بقواعد التطبيق.' };
+  } else if (kind === 'timeout') patch = { timeout_until: at(mins) };
+  else if (kind === 'ban') patch = { banned_until: mins ? at(mins) : 'infinity' };
+  else if (kind === 'clear') patch = { timeout_until: null, banned_until: null };
+  else if (kind === 'clearwarn') patch = { warnings: 0 };
+  const { error } = await sb.from('profiles').update(patch).eq('id', id);
+  if (error) return say(error.message);
+  say('تم تطبيق الإجراء');
+}
+async function clearNotice() {
+  await sb.from('profiles').update({ notice: null }).eq('id', me);
+  prof = await fetchMe(); S.P[me] = prof;
+  say('تم');
+}
+
 function render() {
   const app = $('#app');
-  if (!me) { app.innerHTML = authView(); return; }
+  if (!me) { app.innerHTML = L(authView()); document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'; document.documentElement.lang = lang; return; }
   let v;
   try { v = view(); }
   catch (e) { v = { top: topBar('خطأ'), body: `<div class="empty"><b>حدث خطأ</b>${esc(e.message)}</div>`, nav: true }; }
@@ -680,6 +790,9 @@ function render() {
     (v.nav ? navHtml() : '') +
     (ui.sheet ? sheetHtml() : '') +
     (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
+  if (lang === 'en') app.innerHTML = L(app.innerHTML);
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  document.documentElement.lang = lang;
   const sc = document.getElementById('scr');
   if (v.chat && sc) sc.scrollTop = sc.scrollHeight;
 }
